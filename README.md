@@ -107,6 +107,9 @@ app/src/main/java/com/example/
 ./gradlew :app:assembleRelease
 ```
 
+### GitHub Actions CI
+The workflow in `.github/workflows/build.yml` runs unit tests and builds both debug and release APKs using Android API `37.0` (`platforms;android-37.0`, `build-tools;37.0.0`). For production-signed release APKs in CI, add repository secrets `KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` (alias `upload`); otherwise CI signs a verification-only artifact (`cloudgate-release-ci-apk`) with an ephemeral runner keystore.
+
 ### Manual Device QA Checklist (iCloud.com)
 - [ ] Sign in with Apple Account + 2FA; force-stop & reopen app to confirm session persists.
 - [ ] Open Photos, Drive, Mail, and Notes in **Mobile Mode** and verify layout/scrolling.
