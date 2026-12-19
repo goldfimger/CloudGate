@@ -93,6 +93,7 @@ object WebViewConfigurator {
 
         // Start Safe Browsing initialization asynchronously if supported
         if (WebViewFeature.isFeatureSupported(WebViewFeature.START_SAFE_BROWSING)) {
+            @Suppress("DEPRECATION")
             WebViewCompat.startSafeBrowsing(context.applicationContext) { /* best effort */ }
         }
     }

@@ -93,7 +93,7 @@ app/src/main/java/com/example/
 ## Building & Testing
 
 ### Prerequisites
-- Android Studio with JDK 17+ (or JDK 11+ compatible with project `compileOptions`)
+- Android Studio with **JDK 21** (required for Robolectric API 36 unit tests)
 - Android SDK matching `compileSdk` in `app/build.gradle.kts` (`minSdk = 26`)
 
 ### Run Unit Tests

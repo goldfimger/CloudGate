@@ -90,7 +90,7 @@ class CloudGateWebViewClient(
     ) {
         if (!request.isForMainFrame) return
         val description = if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_RESOURCE_ERROR_GET_DESCRIPTION)) {
-            error.description?.toString()
+            error.description.toString()
         } else {
             null
         }
