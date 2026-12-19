@@ -16,6 +16,8 @@
     <string name="cd_downloads">Open downloads</string>
     <string name="cd_settings">Open settings</string>
     <string name="cd_desktop_mode">Toggle desktop mode</string>
+    <string name="cd_tabs">Open tabs (%1$d)</string>
+    <string name="cd_close_tab">Close tab</string>
     <string name="cd_security_indicator">Secure HTTPS connection</string>
     <string name="cd_security_external">External site notice</string>
     <string name="cd_close">Close</string>
@@ -25,6 +27,17 @@
     <string name="share_link_chooser">Share link</string>
     <string name="mode_switched_desktop">Desktop mode enabled. Reloading…</string>
     <string name="mode_switched_mobile">Mobile mode enabled. Reloading…</string>
+
+    <!-- Multi-tab -->
+    <string name="tabs_title">Tabs (%1$d/%2$d)</string>
+    <string name="tabs_subtitle">Single live WebView — inactive tabs hibernate to save RAM.</string>
+    <string name="tabs_new">New Tab</string>
+    <string name="tabs_close_others">Close Other Tabs</string>
+    <string name="tabs_default_title">iCloud</string>
+    <string name="tabs_active_label">Active</string>
+    <string name="tabs_limit_reached">Maximum of %1$d tabs reached to conserve memory.</string>
+    <string name="tabs_opened_new">Opened in new tab.</string>
+    <string name="tabs_closed">Tab closed.</string>
 
     <!-- Error & recovery screens -->
     <string name="error_title_network">Unable to reach iCloud</string>

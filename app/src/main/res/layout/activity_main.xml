@@ -8,144 +8,22 @@
     android:background="@color/cg_background"
     tools:context=".MainActivity">
 
-    <!-- Lightweight single-column browser shell -->
+    <!-- Fullscreen browser layout: clean top with zero top toolbar, all controls docked at bottom -->
     <LinearLayout
         android:id="@+id/browserChromeRoot"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Compact Top Toolbar (status bar inset applied programmatically) -->
-        <LinearLayout
-            android:id="@+id/topToolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/cg_surface"
-            android:gravity="center_vertical"
-            android:minHeight="52dp"
-            android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="2dp">
-
-            <!-- Compact HTTPS security & domain pill -->
-            <LinearLayout
-                android:id="@+id/addressPill"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_url_pill"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackgroundBorderless"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp">
-
-                <ImageView
-                    android:id="@+id/securityIcon"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:contentDescription="@string/cd_security_indicator"
-                    android:src="@drawable/ic_lock"
-                    app:tint="@color/cg_secure" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/hostText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="icloud.com"
-                        android:textColor="@color/cg_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/subtitleText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="@string/app_name"
-                        android:textColor="@color/cg_text_secondary"
-                        android:textSize="10sp"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/desktopBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_mode_chip"
-                    android:paddingStart="6dp"
-                    android:paddingTop="2dp"
-                    android:paddingEnd="6dp"
-                    android:paddingBottom="2dp"
-                    android:text="@string/status_desktop_short"
-                    android:textColor="@color/cg_on_primary_container"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
-            </LinearLayout>
-
-            <!-- Reload / Stop action (48dp touch target) -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnReloadStop"
-                style="@style/Widget.CloudGate.ToolbarIcon"
-                android:contentDescription="@string/cd_reload"
-                app:icon="@drawable/ic_refresh" />
-
-            <!-- Share link action (48dp touch target) -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnShare"
-                style="@style/Widget.CloudGate.ToolbarIcon"
-                android:contentDescription="@string/cd_share"
-                app:icon="@drawable/ic_share" />
-
-            <!-- Settings & Diagnostics action (48dp touch target) -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSettings"
-                style="@style/Widget.CloudGate.ToolbarIcon"
-                android:contentDescription="@string/cd_settings"
-                app:icon="@drawable/ic_settings" />
-        </LinearLayout>
-
-        <!-- Hairline loading progress bar -->
-        <com.google.android.material.progressindicator.LinearProgressIndicator
-            android:id="@+id/loadingProgress"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100"
-            android:visibility="invisible"
-            app:indicatorColor="@color/cg_primary"
-            app:trackColor="@color/cg_surface_variant"
-            app:trackCornerRadius="0dp"
-            app:trackThickness="2.5dp" />
-
-        <View
-            android:id="@+id/topDivider"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/cg_outline" />
-
-        <!-- Content host: single primary WebView + recoverable error overlay -->
+        <!-- Full-height content area stretching edge-to-edge to the top -->
         <FrameLayout
             android:id="@+id/contentFrame"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:background="@color/cg_surface">
 
-            <!-- WebView is created & attached programmatically for clean onRenderProcessGone recovery -->
+            <!-- Single active WebView instance (inactive tabs hibernate to Bundle) -->
             <FrameLayout
                 android:id="@+id/webViewContainer"
                 android:layout_width="match_parent"
@@ -206,12 +84,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_url_pill"
                     android:gravity="center"
-                    android:paddingStart="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
                     android:textColor="@color/cg_text_secondary"
                     android:textSize="12sp"
                     android:visibility="gone" />
@@ -256,98 +129,154 @@
             </LinearLayout>
         </FrameLayout>
 
-        <View
-            android:id="@+id/bottomDivider"
+        <!-- Hairline loading progress bar tucked flush above the bottom dock -->
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/loadingProgress"
             android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/cg_outline" />
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:visibility="invisible"
+            app:indicatorColor="@color/cg_primary"
+            app:trackColor="@color/cg_outline"
+            app:trackCornerRadius="0dp"
+            app:trackThickness="2dp" />
 
-        <!-- Compact Bottom Navigation Bar (navigation bar inset applied programmatically) -->
+        <!-- Unified Compact Bottom Dock (navigation bar / IME insets applied programmatically) -->
         <LinearLayout
             android:id="@+id/bottomBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/cg_surface"
-            android:gravity="center_vertical"
-            android:minHeight="48dp"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
-            <FrameLayout
-                android:layout_width="0dp"
+            <!-- Minimal plain-text URL indicator (no box, no border, no clutter) -->
+            <TextView
+                android:id="@+id/minimalUrlText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:ellipsize="end"
+                android:focusable="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingStart="16dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="1dp"
+                android:text="icloud.com"
+                android:textColor="@color/cg_text_secondary"
+                android:textSize="11sp" />
+
+            <!-- Single horizontal row containing all navigation, tab, and utility actions -->
+            <HorizontalScrollView
+                android:id="@+id/bottomActionsScroll"
+                android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_weight="1">
+                android:fillViewport="true"
+                android:overScrollMode="ifContentScrolls"
+                android:scrollbars="none">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnBack"
-                    style="@style/Widget.CloudGate.ToolbarIcon"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/cd_back"
-                    android:enabled="false"
-                    app:icon="@drawable/ic_arrow_back" />
-            </FrameLayout>
+                <LinearLayout
+                    android:id="@+id/bottomActionsRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp">
 
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnBack"
+                        style="@style/Widget.CloudGate.ToolbarIcon"
+                        android:contentDescription="@string/cd_back"
+                        android:enabled="false"
+                        app:icon="@drawable/ic_arrow_back" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnForward"
-                    style="@style/Widget.CloudGate.ToolbarIcon"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/cd_forward"
-                    android:enabled="false"
-                    app:icon="@drawable/ic_arrow_forward" />
-            </FrameLayout>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnForward"
+                        style="@style/Widget.CloudGate.ToolbarIcon"
+                        android:contentDescription="@string/cd_forward"
+                        android:enabled="false"
+                        app:icon="@drawable/ic_arrow_forward" />
 
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnReloadStop"
+                        style="@style/Widget.CloudGate.ToolbarIcon"
+                        android:contentDescription="@string/cd_reload"
+                        app:icon="@drawable/ic_refresh" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnHome"
-                    style="@style/Widget.CloudGate.ToolbarIcon"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/cd_home"
-                    app:icon="@drawable/ic_home" />
-            </FrameLayout>
+                    <!-- Multi-tab counter button (48dp touch target) -->
+                    <FrameLayout
+                        android:id="@+id/btnTabs"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true">
 
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1">
+                        <TextView
+                            android:id="@+id/tabCountBadge"
+                            android:layout_width="21dp"
+                            android:layout_height="21dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_tab_count"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:text="1"
+                            android:textColor="@color/cg_text_primary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </FrameLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDownloads"
-                    style="@style/Widget.CloudGate.ToolbarIcon"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/cd_downloads"
-                    app:icon="@drawable/ic_download" />
+                    <!-- Downloads button with active dot -->
+                    <FrameLayout
+                        android:layout_width="48dp"
+                        android:layout_height="48dp">
 
-                <View
-                    android:id="@+id/downloadActiveDot"
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_gravity="center"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="@drawable/bg_badge_dot"
-                    android:visibility="gone" />
-            </FrameLayout>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnDownloads"
+                            style="@style/Widget.CloudGate.ToolbarIcon"
+                            android:layout_gravity="center"
+                            android:contentDescription="@string/cd_downloads"
+                            app:icon="@drawable/ic_download" />
 
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1">
+                        <View
+                            android:id="@+id/downloadActiveDot"
+                            android:layout_width="7dp"
+                            android:layout_height="7dp"
+                            android:layout_gravity="center"
+                            android:layout_marginStart="10dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@drawable/bg_badge_dot"
+                            android:visibility="gone" />
+                    </FrameLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDesktopToggle"
-                    style="@style/Widget.CloudGate.ToolbarIcon"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/cd_desktop_mode"
-                    app:icon="@drawable/ic_desktop" />
-            </FrameLayout>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnHome"
+                        style="@style/Widget.CloudGate.ToolbarIcon"
+                        android:contentDescription="@string/cd_home"
+                        app:icon="@drawable/ic_home" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSettings"
+                        style="@style/Widget.CloudGate.ToolbarIcon"
+                        android:contentDescription="@string/cd_settings"
+                        app:icon="@drawable/ic_settings" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnShare"
+                        style="@style/Widget.CloudGate.ToolbarIcon"
+                        android:contentDescription="@string/cd_share"
+                        app:icon="@drawable/ic_share" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDesktopToggle"
+                        style="@style/Widget.CloudGate.ToolbarIcon"
+                        android:contentDescription="@string/cd_desktop_mode"
+                        app:icon="@drawable/ic_desktop" />
+                </LinearLayout>
+            </HorizontalScrollView>
         </LinearLayout>
     </LinearLayout>
 

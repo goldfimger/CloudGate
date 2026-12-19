@@ -26,7 +26,8 @@ enum class BrowserErrorType {
 }
 
 /**
- * Snapshot of the browser chrome and recovery state observed by [com.example.MainActivity].
+ * Snapshot of the browser chrome, active tab count, and recovery state observed by
+ * [com.example.MainActivity].
  */
 data class BrowserUiState(
     val currentUrl: String = AppleHostPolicy.HOME_URL,
@@ -39,6 +40,7 @@ data class BrowserUiState(
     val isDesktopMode: Boolean = false,
     val isSecureConnection: Boolean = true,
     val isFullscreen: Boolean = false,
+    val tabCount: Int = 1,
     val errorType: BrowserErrorType? = null,
     val errorDetail: String? = null,
     val rendererRecoveryCount: Int = 0,

@@ -8,7 +8,8 @@
 
 ## Key Features
 
-- **Minimal Native Browser Shell (Android Views + ViewBinding)** — Compact top/bottom chrome with Back, Forward, Home, Reload/Stop, Share, Downloads, Mobile/Desktop toggle, and hairline progress bar.
+- **Fullscreen Bottom-Only Browser Shell (Android Views + ViewBinding)** — Clean top edge with no top toolbar and status bar hidden (swipe down to peek), hairline progress indicator flush above the bottom dock, minimal plain-text URL line, and all actions (Back, Forward, Reload/Stop, Tabs, Downloads, Home, Settings, Share, Desktop toggle) lined up horizontally at the bottom.
+- **Memory-Smart Multi-Tab (Up to 8 Tabs)** — Keeps strictly **one** live Chromium WebView instance in memory; inactive tabs hibernate to saved state `Bundle`s so RAM stays low on 3 GB devices while preserving shared iCloud login sessions across tabs.
 - **Persistent Web Sessions** — Preserves cookies (`CookieManager.flush()`), local storage, and IndexedDB across restarts without clearing login state during memory pressure.
 - **Native File Uploads** — Uses `WebChromeClient.onShowFileChooser` with Android Activity Result APIs (single and multiple file selection, zero broad storage permissions).
 - **Native Downloads (`DownloadManager`)** — Supports authenticated HTTPS downloads from iCloud Drive/Mail/Photos with filename sanitization, MIME resolution, system notifications, completion handling, and a dedicated Downloads bottom sheet (save to `Downloads/CloudGate` or `Downloads`).

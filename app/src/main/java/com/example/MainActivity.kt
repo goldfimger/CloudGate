@@ -25,17 +25,18 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.browser.AppleHostPolicy
 import com.example.browser.BrowserErrorType
 import com.example.browser.BrowserPreferences
+import com.example.browser.BrowserTab
 import com.example.browser.BrowserUiState
 import com.example.browser.BrowserViewModel
 import com.example.browser.CloudGateWebChromeClient
 import com.example.browser.CloudGateWebViewClient
+import com.example.browser.TabStore
 import com.example.browser.ThemeMode
 import com.example.browser.WebViewConfigurator
 import com.example.databinding.ActivityMainBinding
@@ -45,16 +46,19 @@ import com.example.downloads.DownloadRecord
 import com.example.downloads.DownloadsBottomSheet
 import com.example.ui.InsetsHelper
 import com.example.ui.SettingsBottomSheet
+import com.example.ui.TabsBottomSheet
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /**
- * Single-activity native Android Views shell hosting one primary Android System WebView
- * pointed at https://www.icloud.com/.
+ * Single-activity fullscreen Android Views shell hosting one live Android System WebView
+ * pointed at https://www.icloud.com/, with all controls docked cleanly at the bottom
+ * and memory-smart hibernated multi-tab support.
  *
  * Designed for low memory overhead on 3 GB RAM devices (e.g., Samsung SM-A217F / Exynos 850):
- * - Reuses a single WebView instance across the activity lifecycle.
+ * - Strictly one live WebView instance is kept in memory at any time.
+ * - Inactive tabs hibernate to a [Bundle] via `WebView.saveState`.
  * - Handles renderer process termination safely via `onRenderProcessGone`.
  * - Never injects JavaScript bridges or intercepts Apple credentials.
  */
@@ -110,7 +114,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        InsetsHelper.applyChromeInsets(binding.topToolbar, binding.bottomBar)
+        InsetsHelper.applyBottomBarInsets(binding.bottomBar)
+        InsetsHelper.applyCleanTopFullscreen(window)
 
         downloadController = DownloadController(
             context = this,
@@ -136,19 +141,31 @@ class MainActivity : AppCompatActivity() {
             }
         )
 
-        setupToolbarAndActions()
+        setupBottomBarAndActions()
         setupBackNavigation()
         observeUiState()
 
-        val savedWebState = savedInstanceState?.getBundle(KEY_WEBVIEW_STATE)
-        lastLoadedUrl = savedInstanceState?.getString(KEY_LAST_URL)
-            ?.takeIf { AppleHostPolicy.isAllowedHttpsUrl(it) }
+        val activeTab = viewModel.activeTab
+        val savedWebState = activeTab.savedState ?: savedInstanceState?.getBundle(KEY_WEBVIEW_STATE)
+        lastLoadedUrl = activeTab.url.takeIf { AppleHostPolicy.isAllowedHttpsUrl(it) }
+            ?: savedInstanceState?.getString(KEY_LAST_URL)?.takeIf { AppleHostPolicy.isAllowedHttpsUrl(it) }
             ?: AppleHostPolicy.HOME_URL
 
-        createAndAttachWebView(restoreState = savedWebState)
+        createAndAttachWebView(restoreState = savedWebState, initialUrl = lastLoadedUrl)
 
         if (!preferences.disclaimerAccepted) {
             showDisclaimerDialog(markAccepted = true)
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            if (fullscreenView != null) {
+                InsetsHelper.setImmersiveFullscreen(window, enabled = true)
+            } else {
+                InsetsHelper.applyCleanTopFullscreen(window)
+            }
         }
     }
 
@@ -165,7 +182,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         webView?.onPause()
-        // Flush cookies cleanly so login sessions & 2FA trust cookies persist across restarts.
         CookieManager.getInstance().flush()
         super.onPause()
     }
@@ -178,21 +194,28 @@ class MainActivity : AppCompatActivity() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        // Persist cookies gently under memory pressure without wiping the user's login session.
+        // Persist cookies gently without wiping login sessions; drop hibernated bundles under severe pressure.
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
             CookieManager.getInstance().flush()
+        }
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) {
+            viewModel.clearAllTabSavedStates()
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        val snapshot = captureCurrentWebViewState()
+        viewModel.saveActiveTabState(
+            savedState = snapshot,
+            currentUrl = webView?.url ?: lastLoadedUrl,
+            title = webView?.title,
+            canGoBack = webView?.canGoBack() ?: false,
+            canGoForward = webView?.canGoForward() ?: false
+        )
         outState.putString(KEY_LAST_URL, lastLoadedUrl)
-        try {
-            val webState = Bundle()
-            webView?.saveState(webState)
-            outState.putBundle(KEY_WEBVIEW_STATE, webState)
-        } catch (_: Exception) {
-            // Avoid TransactionTooLargeException on heavy SPA states; lastLoadedUrl still recovers.
+        if (snapshot != null) {
+            outState.putBundle(KEY_WEBVIEW_STATE, snapshot)
         }
     }
 
@@ -205,8 +228,13 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    private fun createAndAttachWebView(restoreState: Bundle? = null) {
+    private fun createAndAttachWebView(
+        restoreState: Bundle? = null,
+        initialUrl: String = AppleHostPolicy.HOME_URL
+    ) {
         destroyCurrentWebView()
+        lastLoadedUrl = initialUrl.takeIf { AppleHostPolicy.isAllowedHttpsUrl(it) } ?: AppleHostPolicy.HOME_URL
+
         val newWebView = WebView(this).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -257,7 +285,6 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onRenderProcessGone(view: WebView, didCrash: Boolean): Boolean {
-                // Dead WebView must be removed and destroyed immediately; never reuse it.
                 if (view === webView) {
                     destroyCurrentWebView()
                 } else {
@@ -269,7 +296,6 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     pendingRendererRecovery = true
                 }
-                // Always return true so the host app stays alive and recovers cleanly.
                 return true
             }
 
@@ -333,6 +359,33 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun captureCurrentWebViewState(): Bundle? {
+        val current = webView ?: return null
+        return try {
+            val bundle = Bundle()
+            current.saveState(bundle)
+            bundle.takeUnless { it.isEmpty }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun hibernateActiveTab() {
+        val current = webView
+        viewModel.saveActiveTabState(
+            savedState = captureCurrentWebViewState(),
+            currentUrl = current?.url ?: lastLoadedUrl,
+            title = current?.title,
+            canGoBack = current?.canGoBack() ?: false,
+            canGoForward = current?.canGoForward() ?: false
+        )
+    }
+
+    private fun activateTab(tab: BrowserTab) {
+        consecutiveRendererCrashes = 0
+        createAndAttachWebView(restoreState = tab.savedState, initialUrl = tab.url)
+    }
+
     private fun destroyCurrentWebView() {
         val current = webView ?: return
         webView = null
@@ -352,10 +405,10 @@ class MainActivity : AppCompatActivity() {
             return
         }
         showMessage(getString(R.string.renderer_recovered_toast))
-        createAndAttachWebView(restoreState = null)
+        createAndAttachWebView(restoreState = null, initialUrl = lastLoadedUrl)
     }
 
-    private fun setupToolbarAndActions() {
+    private fun setupBottomBarAndActions() {
         binding.btnBack.setOnClickListener {
             if (viewModel.uiState.value.errorType != null) {
                 viewModel.clearError()
@@ -367,15 +420,11 @@ class MainActivity : AppCompatActivity() {
             webView?.takeIf { it.canGoForward() }?.goForward()
         }
 
-        binding.btnHome.setOnClickListener {
-            navigateHome()
-        }
-
         binding.btnReloadStop.setOnClickListener {
             val current = webView
             if (current == null) {
                 consecutiveRendererCrashes = 0
-                createAndAttachWebView()
+                createAndAttachWebView(initialUrl = lastLoadedUrl)
             } else if (viewModel.uiState.value.isLoading) {
                 current.stopLoading()
                 viewModel.onProgressChanged(0)
@@ -385,23 +434,32 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnShare.setOnClickListener {
-            shareCurrentLink()
+        binding.btnTabs.setOnClickListener {
+            hibernateActiveTab()
+            openTabsSheet()
         }
 
         binding.btnDownloads.setOnClickListener {
             openDownloadsSheet()
         }
 
-        binding.btnDesktopToggle.setOnClickListener {
-            toggleDesktopMode(!preferences.isDesktopMode)
+        binding.btnHome.setOnClickListener {
+            navigateHome()
         }
 
         binding.btnSettings.setOnClickListener {
             openSettingsSheet()
         }
 
-        binding.addressPill.setOnClickListener {
+        binding.btnShare.setOnClickListener {
+            shareCurrentLink()
+        }
+
+        binding.btnDesktopToggle.setOnClickListener {
+            toggleDesktopMode(!preferences.isDesktopMode)
+        }
+
+        binding.minimalUrlText.setOnClickListener {
             showConnectionInfoDialog()
         }
 
@@ -410,7 +468,7 @@ class MainActivity : AppCompatActivity() {
             consecutiveRendererCrashes = 0
             val current = webView
             if (current == null) {
-                createAndAttachWebView()
+                createAndAttachWebView(initialUrl = lastLoadedUrl)
             } else {
                 current.loadUrl(lastLoadedUrl)
             }
@@ -435,6 +493,12 @@ class MainActivity : AppCompatActivity() {
                         webView?.goBack()
                     }
                     webView?.canGoBack() == true -> webView?.goBack()
+                    viewModel.tabCount > 1 -> {
+                        val closingId = viewModel.activeTab.id
+                        val nextTab = viewModel.closeTab(closingId)
+                        activateTab(nextTab)
+                        showMessage(getString(R.string.tabs_closed))
+                    }
                     else -> {
                         isEnabled = false
                         onBackPressedDispatcher.onBackPressed()
@@ -453,18 +517,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderState(state: BrowserUiState) {
-        binding.hostText.text = state.displayHost
-        if (state.pageTitle.isNotBlank() && !state.pageTitle.equals(state.displayHost, ignoreCase = true)) {
-            binding.subtitleText.text = state.pageTitle
-            binding.subtitleText.visibility = View.VISIBLE
+        // Minimal plain-text URL line (no box, no icons, no extra clutter)
+        binding.minimalUrlText.text = if (state.isDesktopMode) {
+            "${state.displayHost} • ${getString(R.string.status_desktop_short)}"
         } else {
-            binding.subtitleText.visibility = View.GONE
+            state.displayHost
         }
 
-        val lockTint = if (state.isSecureConnection) R.color.cg_secure else R.color.cg_danger
-        binding.securityIcon.setColorFilter(ContextCompat.getColor(this, lockTint))
+        binding.tabCountBadge.text = state.tabCount.toString()
+        binding.btnTabs.contentDescription = getString(R.string.cd_tabs, state.tabCount)
 
-        binding.desktopBadge.visibility = if (state.isDesktopMode) View.VISIBLE else View.GONE
         val desktopTint = if (state.isDesktopMode) R.color.cg_primary else R.color.cg_text_primary
         binding.btnDesktopToggle.setIconTintResource(desktopTint)
 
@@ -538,13 +600,54 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun openTabsSheet() {
+        TabsBottomSheet.show(
+            context = this,
+            callbacks = object : TabsBottomSheet.Callbacks {
+                override fun getTabs(): List<BrowserTab> = viewModel.tabs
+
+                override fun onSelectTab(tabId: String) {
+                    if (tabId == viewModel.activeTab.id) return
+                    val target = viewModel.selectTab(tabId)
+                    activateTab(target)
+                }
+
+                override fun onNewTab() {
+                    openNewTab(AppleHostPolicy.HOME_URL)
+                }
+
+                override fun onCloseTab(tabId: String) {
+                    val wasActive = tabId == viewModel.activeTab.id
+                    val nextActive = viewModel.closeTab(tabId)
+                    if (wasActive) {
+                        activateTab(nextActive)
+                    }
+                }
+
+                override fun onCloseOtherTabs() {
+                    viewModel.closeOtherTabs()
+                }
+            }
+        )
+    }
+
+    private fun openNewTab(url: String) {
+        if (!viewModel.canAddTab) {
+            showMessage(getString(R.string.tabs_limit_reached, TabStore.MAX_TABS))
+            return
+        }
+        hibernateActiveTab()
+        val created = viewModel.createNewTab(url) ?: return
+        activateTab(created)
+    }
+
     private fun navigateHome() {
         viewModel.clearError()
         consecutiveRendererCrashes = 0
         lastLoadedUrl = AppleHostPolicy.HOME_URL
         val current = webView
         if (current == null) {
-            createAndAttachWebView()
+            createAndAttachWebView(initialUrl = AppleHostPolicy.HOME_URL)
         } else {
             current.loadUrl(AppleHostPolicy.HOME_URL)
         }
@@ -565,6 +668,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyThemeMode(mode: ThemeMode) {
+        hibernateActiveTab()
         preferences.themeMode = mode
         AppCompatDelegate.setDefaultNightMode(
             when (mode) {
@@ -615,22 +719,22 @@ class MainActivity : AppCompatActivity() {
             cookieManager.flush()
         }
         WebStorage.getInstance().deleteAllData()
-        webView?.apply {
-            clearCache(true)
-            clearFormData()
-            clearHistory()
-            loadUrl(AppleHostPolicy.HOME_URL)
-        }
-        lastLoadedUrl = AppleHostPolicy.HOME_URL
-        viewModel.clearError()
+        val freshTab = viewModel.resetTabsToHome()
+        destroyCurrentWebView()
+        createAndAttachWebView(restoreState = null, initialUrl = freshTab.url)
         showMessage(getString(R.string.settings_cookies_cleared))
     }
 
     private fun handlePopupNavigation(url: String) {
         when (AppleHostPolicy.classifyNavigation(url)) {
             AppleHostPolicy.NavigationDecision.ALLOW_IN_APP -> {
-                webView?.loadUrl(url)
-                showMessage(getString(R.string.popup_blocked_notice))
+                if (viewModel.canAddTab) {
+                    openNewTab(url)
+                    showMessage(getString(R.string.tabs_opened_new))
+                } else {
+                    webView?.loadUrl(url)
+                    showMessage(getString(R.string.popup_blocked_notice))
+                }
             }
             AppleHostPolicy.NavigationDecision.EXTERNAL_HTTPS -> confirmExternalLink(url)
             AppleHostPolicy.NavigationDecision.EXTERNAL_MAILTO -> launchMailto(url)
@@ -687,6 +791,7 @@ class MainActivity : AppCompatActivity() {
             appendLine("Host: ${state.displayHost}")
             appendLine("Connection: ${if (state.isSecureConnection) "HTTPS (verified)" else "Blocked non-HTTPS"}")
             appendLine("Mode: $modeLabel")
+            appendLine("Tabs open: ${state.tabCount}/${TabStore.MAX_TABS}")
             appendLine()
             append(getString(R.string.disclaimer_short))
         }
