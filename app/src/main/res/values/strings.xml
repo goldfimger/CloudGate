@@ -1,0 +1,130 @@
+<resources>
+    <string name="app_name">CloudGate</string>
+    <string name="app_tagline">Unofficial browser for iCloud.com</string>
+    <string name="disclaimer_title">Unofficial Third-Party App</string>
+    <string name="disclaimer_short">Unofficial client — not affiliated with Apple Inc.</string>
+    <string name="disclaimer_body">CloudGate is an independent, unofficial Android browser shell that opens Apple\'s official website (https://www.icloud.com) inside your device\'s Android System WebView.\n\n• Not affiliated with, endorsed by, or sponsored by Apple Inc.\n• No proxy servers, no custom backends, and no JavaScript bridges.\n• Your passwords, 2FA codes, and session cookies stay exclusively inside Android System WebView.\n• Use HTTPS-only connections directly with Apple servers.</string>
+    <string name="action_got_it">Got it</string>
+
+    <!-- Navigation & toolbar -->
+    <string name="cd_back">Go back</string>
+    <string name="cd_forward">Go forward</string>
+    <string name="cd_reload">Reload page</string>
+    <string name="cd_stop">Stop loading</string>
+    <string name="cd_home">Go to iCloud home</string>
+    <string name="cd_share">Share current link</string>
+    <string name="cd_downloads">Open downloads</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_desktop_mode">Toggle desktop mode</string>
+    <string name="cd_security_indicator">Secure HTTPS connection</string>
+    <string name="cd_security_external">External site notice</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_more_options">More options</string>
+    <string name="status_desktop_short">Desktop</string>
+    <string name="status_mobile_short">Mobile</string>
+    <string name="share_link_chooser">Share link</string>
+    <string name="mode_switched_desktop">Desktop mode enabled. Reloading…</string>
+    <string name="mode_switched_mobile">Mobile mode enabled. Reloading…</string>
+
+    <!-- Error & recovery screens -->
+    <string name="error_title_network">Unable to reach iCloud</string>
+    <string name="error_title_offline">No internet connection</string>
+    <string name="error_title_ssl">Secure connection blocked</string>
+    <string name="error_title_safe_browsing">Unsafe page blocked</string>
+    <string name="error_title_renderer">Web renderer restarted</string>
+    <string name="error_body_network">Check your connection and try again. CloudGate only loads iCloud directly over HTTPS.</string>
+    <string name="error_body_offline">Reconnect to Wi-Fi or mobile data, then retry loading iCloud.com.</string>
+    <string name="error_body_ssl">The site\'s SSL certificate could not be verified. For your account security, CloudGate never ignores certificate errors.</string>
+    <string name="error_body_safe_browsing">Android Safe Browsing flagged this page as potentially harmful, so navigation was stopped.</string>
+    <string name="error_body_renderer">Android stopped the WebView renderer process repeatedly (often due to low memory or a page crash). You can retry safely—your cookies remain saved.</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_go_home">iCloud Home</string>
+    <string name="action_diagnostics">Diagnostics</string>
+    <string name="renderer_recovered_toast">WebView renderer recovered. Reloading page…</string>
+
+    <!-- External link & security warnings -->
+    <string name="blocked_insecure_http">Blocked insecure HTTP link. CloudGate allows HTTPS only.</string>
+    <string name="blocked_unsupported_scheme">Blocked unsupported link scheme for security.</string>
+    <string name="external_link_title">Open external link?</string>
+    <string name="external_link_message">This link leaves Apple and iCloud domains:\n\n%1$s\n\nOpen it in your default browser?</string>
+    <string name="action_open_browser">Open in browser</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="no_external_app">No app found to open this link.</string>
+    <string name="no_file_picker">No file picker available on this device.</string>
+    <string name="popup_blocked_notice">Opened link in this window to conserve memory.</string>
+
+    <!-- Downloads -->
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_empty_title">No downloads yet</string>
+    <string name="downloads_empty_body">Files you save from iCloud Drive, Photos, or Mail will appear here and in your device Downloads folder.</string>
+    <string name="downloads_location_label">Saved to: %1$s</string>
+    <string name="downloads_open_folder">Open Folder</string>
+    <string name="downloads_clear_history">Clear List</string>
+    <string name="downloads_clear_confirm_title">Clear download history?</string>
+    <string name="downloads_clear_confirm_body">This only removes entries from CloudGate\'s list. Downloaded files stay safe in your Downloads folder.</string>
+    <string name="download_started">Downloading %1$s…</string>
+    <string name="download_completed">Download complete: %1$s</string>
+    <string name="download_failed">Download failed: %1$s</string>
+    <string name="download_blob_unsupported">This file uses a browser-only blob URL that Android DownloadManager cannot download directly. CloudGate blocks JavaScript bridges for security.</string>
+    <string name="download_http_blocked">Blocked insecure HTTP download. Only HTTPS downloads are allowed.</string>
+    <string name="download_status_running">Downloading…</string>
+    <string name="download_status_pending">Queued</string>
+    <string name="download_status_paused">Paused</string>
+    <string name="download_status_completed">Completed</string>
+    <string name="download_status_failed">Failed</string>
+    <string name="download_status_removed">File missing</string>
+    <string name="download_action_open">Open</string>
+    <string name="download_action_remove">Remove from list</string>
+    <string name="download_channel_name">CloudGate Downloads</string>
+    <string name="download_channel_desc">Notifications when iCloud file downloads finish or fail.</string>
+    <string name="download_open_error">No app available to open this file type.</string>
+    <string name="download_storage_perm_needed">Storage permission is needed on Android 8–9 to save files to Downloads.</string>
+    <string name="download_enqueue_failed">Could not start download: %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings &amp; Diagnostics</string>
+    <string name="settings_section_browser">Browser</string>
+    <string name="settings_desktop_mode">Desktop mode</string>
+    <string name="settings_desktop_mode_desc">Requests desktop Linux Chrome UA using this WebView\'s real version (never spoofs Apple).</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_download_subfolder">Save in Downloads/CloudGate</string>
+    <string name="settings_download_subfolder_desc_on">Saving to Downloads/CloudGate</string>
+    <string name="settings_download_subfolder_desc_off">Saving directly to Downloads</string>
+
+    <string name="settings_section_privacy">Data &amp; Privacy</string>
+    <string name="settings_clear_cache">Clear website cache</string>
+    <string name="settings_clear_cache_desc">Frees cached assets without signing you out.</string>
+    <string name="settings_cache_cleared">Website cache cleared. Login session preserved.</string>
+    <string name="settings_clear_cookies">Clear iCloud cookies &amp; session</string>
+    <string name="settings_clear_cookies_desc">Signs you out and clears web storage, IndexedDB, and cookies.</string>
+    <string name="clear_cookies_confirm_title">Sign out and clear session?</string>
+    <string name="clear_cookies_confirm_body">This clears all cookies, local storage, IndexedDB data, and cached files stored by iCloud inside WebView. You will need to sign in with your Apple Account and 2FA again.</string>
+    <string name="action_clear_session">Clear Session</string>
+    <string name="settings_cookies_cleared">Session, cookies, and web storage cleared.</string>
+    <string name="settings_open_downloads">View download history</string>
+    <string name="settings_open_downloads_desc">%1$d recorded item(s)</string>
+
+    <string name="settings_section_diagnostics">Diagnostics</string>
+    <string name="diag_webview_provider">WebView Provider</string>
+    <string name="diag_webview_version">WebView Version</string>
+    <string name="diag_android_version">Android / Device</string>
+    <string name="diag_ram_title">App &amp; Device Memory</string>
+    <string name="diag_ram_note">Note: In-app stats show the host process only, not the isolated Chromium renderer process.</string>
+    <string name="diag_safe_browsing">Safe Browsing</string>
+    <string name="diag_webauthn">Passkey / WebAuthn API</string>
+    <string name="diag_darkening">Algorithmic Darkening</string>
+    <string name="diag_renderer_restarts">Renderer Recoveries</string>
+    <string name="diag_supported">Supported</string>
+    <string name="diag_not_supported">Not supported</string>
+    <string name="diag_enabled">Enabled</string>
+    <string name="diag_unknown">Unavailable</string>
+    <string name="diag_passkey_note">Device-side WebAuthn in WebView requires Digital Asset Links on apple.com; passkey availability is controlled by Apple and Android WebView.</string>
+
+    <string name="settings_section_security">Security &amp; About</string>
+    <string name="security_summary">• HTTPS-only navigation &amp; downloads\n• SSL certificate errors are strictly blocked\n• Safe Browsing enabled where supported\n• Hostname allowlist for Apple &amp; iCloud auth\n• No JavaScript bridge (addJavascriptInterface disabled)\n• No cloud backup of WebView session data\n• Zero passwords, tokens, or codes logged or stored</string>
+    <string name="about_version">CloudGate v%1$s • Unofficial Third-Party App</string>
+    <string name="about_disclaimer_link">View third-party disclaimer</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "CloudGate",
+  "description": "An unofficial lightweight dedicated Android browser for iCloud.com using Android System WebView.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

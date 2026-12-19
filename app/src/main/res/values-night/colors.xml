@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CloudGate Dark Palette -->
+    <color name="cg_primary">#7BB1FF</color>
+    <color name="cg_on_primary">#04255E</color>
+    <color name="cg_primary_container">#123A80</color>
+    <color name="cg_on_primary_container">#DCE8FF</color>
+
+    <color name="cg_background">#0E1217</color>
+    <color name="cg_surface">#161C24</color>
+    <color name="cg_surface_elevated">#1D242E</color>
+    <color name="cg_surface_variant">#222A36</color>
+    <color name="cg_outline">#303A48</color>
+
+    <color name="cg_text_primary">#EEF2F7</color>
+    <color name="cg_text_secondary">#9AA7B8</color>
+
+    <color name="cg_secure">#5EEAD4</color>
+    <color name="cg_secure_container">#134E4A</color>
+    <color name="cg_warning">#FCD34D</color>
+    <color name="cg_warning_container">#452B03</color>
+    <color name="cg_danger">#F2B8B5</color>
+    <color name="cg_danger_container">#5C1914</color>
+    <color name="cg_success">#7AD99A</color>
+    <color name="cg_success_container">#113B1E</color>
+    <color name="cg_black">#000000</color>
+</resources>
